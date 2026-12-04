@@ -23,7 +23,7 @@ ENTRY = {
 
 data = json.load(open(os.path.join(ROOT, "data/popups.json"), encoding="utf8"))
 SITE = data["site"]
-POPS = sorted(data["popups"], key=lambda p: (p["end"], p["start"]))
+POPS = sorted(data["popups"], key=lambda p: (p["end"] or "9999-12-31", p["start"]))
 STYLE_INDEX = open(os.path.join(ROOT, "tpl_index_style.html"), encoding="utf8").read()
 STYLE_POPUP = open(os.path.join(ROOT, "tpl_popup_style.html"), encoding="utf8").read()
 SCRIPT = open(os.path.join(ROOT, "tpl_script.html"), encoding="utf8").read()
@@ -35,11 +35,15 @@ day = lambda s: dt.date.fromisoformat(s)
 
 
 def md(s):  # 11.6
+    if not s:
+        return "미확인"
     d = day(s)
     return f"{d.month}.{d.day}"
 
 
 def mdw(s):  # 11.6(금)
+    if not s:
+        return "종료일 미확인"
     d = day(s)
     return f"{d.month}.{d.day}({WEEK[d.weekday()]})"
 
@@ -104,7 +108,7 @@ def card(p, prefix=""):
     photo = f"{prefix}images/{p['slug']}-1.jpg"
     thumb = (f'<img class="thumb" src="{photo}" alt="{e(p["name"])}" loading="lazy">'
              if p["photos"] else '<div class="thumb" aria-hidden="true">사진<br>준비 중</div>')
-    return f"""<li data-place="{e(p['place'])}" data-tags="{e(','.join(p['tags']))}" data-start="{p['start']}" data-end="{p['end']}">
+    return f"""<li data-place="{e(p['place'])}" data-tags="{e(','.join(p['tags']))}" data-start="{p['start']}"{(' data-end="' + p['end'] + '"') if p['end'] else ''}>
   <a class="card" href="{prefix}popup/{p['slug']}.html" data-track="card_click" data-popup="{p['slug']}" data-place-name="{e(p['place'])}">
     {thumb}
     <div class="card-body">
@@ -113,7 +117,7 @@ def card(p, prefix=""):
       <div class="card-meta">
         <span>{e(p['place'])} {e(p['floor'])}</span>
         <span class="walk"><span class="line2-dot">2</span>개찰구에서 도보 {p['walk']}분</span>
-        <span class="d-day">~{md(p['end'])}</span>
+        <span class="d-day">{('~' + md(p['end'])) if p['end'] else '종료일 미확인'}</span>
       </div>
       <div class="tags">{tags(p)}</div>
     </div>
@@ -222,7 +226,7 @@ def build_popup(p):
                 f'rel="noopener" data-track="official_click" data-popup="{slug}">공식 계정 보러가기</a></div>'
                 if p.get("official") else "")
 
-    body = f"""<main data-end="{p['end']}">
+    body = f"""<main{(' data-end="' + p['end'] + '"') if p['end'] else ''}>
   <a class="crumb" href="../index.html">← {SITE['month']}월 잠실 팝업 목록</a>
   <p class="ended-banner" id="ended-banner" hidden>종료된 팝업이에요. 기록용으로 남겨둔 페이지입니다.</p>
   <div class="detail-head">

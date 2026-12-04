@@ -22,7 +22,7 @@
     if (ended) {
       document.getElementById('ended').hidden = false;
       document.getElementById('ended-count').textContent = ended;
-      document.getElementById('live-count').textContent = board.querySelectorAll('li[data-end]').length;
+      document.getElementById('live-count').textContent = board.querySelectorAll(':scope > li').length;
     }
   }
   var main = document.querySelector('main[data-end]');

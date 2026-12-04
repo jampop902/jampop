@@ -1138,10 +1138,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="wrap">
 <header class="site-top">
   <a class="site-name" href="../index.html"><span class="line2-dot">2</span>잠팝</a>
-  <span class="updated">11.27(금) 업데이트</span>
+  <span class="updated">12.4(금) 업데이트</span>
 </header>
 <main data-end="2026-11-29">
-  <a class="crumb" href="../index.html">← 11월 잠실 팝업 목록</a>
+  <a class="crumb" href="../index.html">← 12월 잠실 팝업 목록</a>
   <p class="ended-banner" id="ended-banner" hidden>종료된 팝업이에요. 기록용으로 남겨둔 페이지입니다.</p>
   <div class="detail-head">
     <div class="card-top"><span class="entry entry-free">자유 입장</span><span class="tags">#패션 #아웃도어</span></div>
@@ -1202,7 +1202,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (ended) {
       document.getElementById('ended').hidden = false;
       document.getElementById('ended-count').textContent = ended;
-      document.getElementById('live-count').textContent = board.querySelectorAll('li[data-end]').length;
+      document.getElementById('live-count').textContent = board.querySelectorAll(':scope > li').length;
     }
   }
   var main = document.querySelector('main[data-end]');
