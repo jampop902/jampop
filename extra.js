@@ -8,11 +8,14 @@
   var board = document.getElementById('board');
   if (board) {
     var endedBoard = document.getElementById('ended-board');
-    var ended = 0;
-    Array.prototype.slice.call(board.querySelectorAll('li[data-end]')).forEach(function (li) {
-      var left = diff(li.dataset.end), toStart = diff(li.dataset.start);
+    var pendingBoard = document.getElementById('pending-board');
+    var ended = 0, pending = 0;
+    Array.prototype.slice.call(board.querySelectorAll(':scope > li')).forEach(function (li) {
       var tag = li.querySelector('[data-dday]');
+      var left = li.dataset.end ? diff(li.dataset.end) : 1, toStart = diff(li.dataset.start);
       if (left < 0) { endedBoard.appendChild(li); ended++; if (tag) tag.remove(); return; }
+      if (li.dataset.hidden) { pendingBoard.appendChild(li); pending++; }
+      if (!li.dataset.end) { if (tag) tag.remove(); return; }
       if (!tag) return;
       if (toStart > 0) { var s = d(li.dataset.start); tag.textContent = (s.getMonth() + 1) + '.' + s.getDate() + ' 오픈'; tag.classList.add('opens'); }
       else if (left === 0) tag.textContent = '오늘 종료';
@@ -22,8 +25,12 @@
     if (ended) {
       document.getElementById('ended').hidden = false;
       document.getElementById('ended-count').textContent = ended;
-      document.getElementById('live-count').textContent = board.querySelectorAll(':scope > li').length;
     }
+    if (pending) {
+      document.getElementById('pending').hidden = false;
+      document.getElementById('pending-count').textContent = pending;
+    }
+    document.getElementById('live-count').textContent = board.querySelectorAll(':scope > li').length;
   }
   var main = document.querySelector('main[data-end]');
   if (main && diff(main.dataset.end) < 0) document.getElementById('ended-banner').hidden = false;

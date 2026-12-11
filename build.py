@@ -3,7 +3,9 @@
 
 사용법:  python3 build.py
 - data/popups.json  : 팝업 정보 (매주 여기만 고치면 됨)
-- photos/           : 팝업 사진 (파일 이름 = 슬러그-번호.jpg)
+- images/           : 팝업 사진 (파일 이름 = 슬러그-번호.jpg, 가로·세로 최대 1200px)
+- thumbs/           : 메인 목록용 작은 사진 (만들 때 images/에서 자동 생성)
+- 후기가 없는 팝업은 "hidden": true → 메인의 '후기 준비 중인 팝업' 토글 안으로 들어감
 - dist/             : GitHub에 올릴 결과물이 여기 생김
 """
 import datetime as dt
@@ -105,10 +107,10 @@ def tags(p):
 
 
 def card(p, prefix=""):
-    photo = f"{prefix}images/{p['slug']}-1.jpg"
+    photo = f"{prefix}thumbs/{p['slug']}-1.jpg"
     thumb = (f'<img class="thumb" src="{photo}" alt="{e(p["name"])}" loading="lazy">'
              if p["photos"] else '<div class="thumb" aria-hidden="true">사진<br>준비 중</div>')
-    return f"""<li data-place="{e(p['place'])}" data-tags="{e(','.join(p['tags']))}" data-start="{p['start']}"{(' data-end="' + p['end'] + '"') if p['end'] else ''}>
+    return f"""<li data-place="{e(p['place'])}" data-tags="{e(','.join(p['tags']))}" data-start="{p['start']}"{(' data-end="' + p['end'] + '"') if p['end'] else ''}{' data-hidden="1"' if p.get('hidden') else ''}>
   <a class="card" href="{prefix}popup/{p['slug']}.html" data-track="card_click" data-popup="{p['slug']}" data-place-name="{e(p['place'])}">
     {thumb}
     <div class="card-body">
@@ -165,6 +167,7 @@ def build_index():
 {chr(10).join(card(p) for p in POPS)}
   </ul>
   <p class="empty" id="empty" hidden>조건에 맞는 팝업이 없어요. 필터를 바꿔보세요.</p>
+  <details class="ended pending" id="pending" hidden><summary>후기 준비 중인 팝업 <span id="pending-count">0</span>곳</summary><ul class="board" id="pending-board"></ul></details>
   <details class="ended" id="ended" hidden><summary>종료된 팝업 <span id="ended-count">0</span>곳</summary><ul class="board" id="ended-board"></ul></details>
 </main>
 """
@@ -265,11 +268,25 @@ def build_popup(p):
     open(os.path.join(DIST, "popup", f"{slug}.html"), "w", encoding="utf8").write(page)
 
 
+def make_thumbs():
+    """목록(메인 화면)용 작은 썸네일: 각 팝업의 첫 번째 사진만 가로 600px로 줄여서 저장"""
+    from PIL import Image, ImageOps
+    out = os.path.join(DIST, "thumbs")
+    os.makedirs(out)
+    for p in POPS:
+        src = os.path.join(ROOT, "images", f"{p['slug']}-1.jpg")
+        if p["photos"] and os.path.exists(src):
+            im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+            im.thumbnail((600, 600))
+            im.save(os.path.join(out, f"{p['slug']}-1.jpg"), quality=78, optimize=True, progressive=True)
+
+
 def main():
     if os.path.isdir(DIST):
         shutil.rmtree(DIST)
     os.makedirs(os.path.join(DIST, "popup"))
-    shutil.copytree(os.path.join(ROOT, "photos"), os.path.join(DIST, "images"))
+    shutil.copytree(os.path.join(ROOT, "images"), os.path.join(DIST, "images"))
+    make_thumbs()
     build_index()
     for p in POPS:
         build_popup(p)

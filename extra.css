@@ -15,3 +15,4 @@ section.block p + p { margin-top: 10px; }
 .note { color: var(--muted); font-size: 13px; margin-top: 12px !important; }
 .fact small + small { margin-top: 2px; }
 .board > li[hidden] { display: none; }
+details.pending .card { background: var(--card, #fff); opacity: 1; }
