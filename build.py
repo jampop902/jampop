@@ -151,7 +151,7 @@ def build_index():
             "직접 방문 후기로 정리했어요.")
     body = f"""<main>
   <h1 class="board-title">{m}월 잠실 팝업</h1>
-  <p class="board-sub">지금 진행 중인 잠실 일대 팝업 <span id="live-count">{n}</span>곳 · 직접 다녀온 후기</p>
+  <p class="board-sub">지금 진행 중인 잠실 일대 팝업 <span id="live-count">{n}</span>곳</p>
   <div class="filters">
     <div class="filter-toggles">
       <button class="ftoggle" type="button" id="toggle-place" data-panel="panel-place" aria-expanded="false" aria-controls="panel-place">장소 <b data-current="place">전체</b><span class="caret" aria-hidden="true"></span></button>
@@ -208,7 +208,7 @@ def build_popup(p):
         review = (f'<ul class="review-items">{items}</ul>' if items else "") + "".join(
             f'<p>{e(s)}</p>' for s in r.get("summary", []))
     else:
-        review = '<p class="pending">후기 준비 중이에요.</p>'
+        review = ''
 
     menu_html = []
     for sec in p.get("menu", []):
@@ -250,10 +250,7 @@ def build_popup(p):
     {chr(10).join(facts)}
   </dl>
 
-  <section class="block">
-    <h2>직접 가본 후기</h2>
-    {review}
-  </section>
+  {('<section class="block">' + chr(10) + '    <h2>직접 가본 후기</h2>' + chr(10) + '    ' + review + chr(10) + '  </section>') if review else ''}
 
   <section class="block menu">
     <h2>판매 메뉴·가격</h2>
